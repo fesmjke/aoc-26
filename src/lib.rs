@@ -1,4 +1,9 @@
 pub mod day;
+
+pub mod days {
+    pub mod dusty_shed;
+}
+
 pub mod helpers {
     pub mod algs;
     pub mod converts;
