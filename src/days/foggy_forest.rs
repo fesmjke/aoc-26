@@ -1,15 +1,16 @@
+use std::collections::HashSet;
+
 use crate::{aoc_test, day::Day};
 
 struct FoggyForest;
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Hash)]
 struct Square {
-    corner: (usize, usize),
-    w: usize,
+    corners: [(i32, i32); 4],
 }
 
 impl Day for FoggyForest {
-    type Input = Vec<(usize, usize)>;
+    type Input = Vec<(i32, i32)>;
 
     fn parse(lines: impl Iterator<Item = std::io::Result<String>>) -> Self::Input {
         lines
@@ -18,7 +19,7 @@ impl Day for FoggyForest {
             .flat_map(|(line_index, line)| {
                 line.char_indices()
                     .filter_map(move |(col_index, ch)| {
-                        (ch == '#').then_some((line_index, col_index))
+                        (ch == '#').then_some((line_index as i32, col_index as i32))
                     })
                     .collect::<Vec<_>>()
             })
@@ -48,8 +49,7 @@ impl Day for FoggyForest {
 
                 if temp.iter().all(|x| *x == true) {
                     squares.push(Square {
-                        corner: *corner,
-                        w: i,
+                        corners: [*corner, b, c, d],
                     });
                 }
             }
@@ -59,8 +59,21 @@ impl Day for FoggyForest {
     }
 
     fn part_b(input: &Self::Input) -> impl std::fmt::Display {
-        -1
+        let total = input
+            .iter()
+            .flat_map(|&(x1, y1)| {
+                input.iter().filter(move |&&(x2, y2)| {
+                    let (dx, dy) = (x2 - x1, y2 - y1);
+                    dx >= 0
+                        && dy > 0
+                        && input.contains(&(x1 + dy, y1 - dx))
+                        && input.contains(&(x2 + dy, y2 - dx))
+                })
+            })
+            .count();
+
+        total
     }
 }
 
-aoc_test!(FoggyForest, "day3", 30, 0, 427, 0);
+aoc_test!(FoggyForest, "day3", 30, 50, 427, 2675); // not 3298
